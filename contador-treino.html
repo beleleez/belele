@@ -1,39 +1,64 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Counter Application</title>
-    <style>
-        body { font-family: Arial, sans-serif; }
-        .counter { margin: 10px; }
-    </style>
+<meta charset="UTF-8">
+<title>Contador</title>
 </head>
+
 <body>
-    <h1>Car Training Counter</h1>
-    <div class="counter">
-        <h2>Curto</h2>
-        <button onclick="increment('curto')">Take Car</button>
-        <p>Count: <span id="curto-count">0</span></p>
-    </div>
-    <div class="counter">
-        <h2>Frango</h2>
-        <button onclick="increment('frango')">Take Car</button>
-        <p>Count: <span id="frango-count">0</span></p>
-    </div>
-    <div class="counter">
-        <h2>Vasco</h2>
-        <button onclick="increment('vasco')">Take Car</button>
-        <p>Count: <span id="vasco-count">0</span></p>
-    </div>
 
-    <script>
-        const counts = { curto: 0, frango: 0, vasco: 0 };
+<h1>Carros do treino</h1>
 
-        function increment(person) {
-            counts[person]++;
-            document.getElementById(`${person}-count`).textContent = counts[person];
-        }
-    </script>
+<h2>Frango</h2>
+<button onclick="add('frango')">+</button>
+<button onclick="remove('frango')">-</button>
+<p id="frango">0</p>
+
+<h2>Vasco</h2>
+<button onclick="add('vasco')">+</button>
+<button onclick="remove('vasco')">-</button>
+<p id="vasco">0</p>
+
+<h2>Curto</h2>
+<button onclick="add('curto')">+</button>
+<button onclick="remove('curto')">-</button>
+<p id="curto">0</p>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+const firebaseConfig = {
+PASTE_AQUI_O_CODIGO_DO_FIREBASE
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+function listen(name){
+onValue(ref(db, name), (snapshot)=>{
+document.getElementById(name).innerText = snapshot.val() || 0;
+});
+}
+
+listen("frango");
+listen("vasco");
+listen("curto");
+
+window.add = function(name){
+runTransaction(ref(db,name),(current)=>{
+return (current || 0) + 1;
+});
+}
+
+window.remove = function(name){
+runTransaction(ref(db,name),(current)=>{
+return Math.max((current || 0) - 1,0);
+});
+}
+
+</script>
+
 </body>
 </html>
